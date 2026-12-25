@@ -2,7 +2,7 @@
 from datetime import datetime
 from typing import List, Optional
 
-from pydantic import BaseModel, EmailStr, Field, HttpUrl
+from pydantic import ConfigDict, BaseModel, EmailStr, Field, HttpUrl
 
 
 # ---------- Auth ----------
@@ -15,8 +15,7 @@ class UserOut(BaseModel):
     id: int
     email: EmailStr
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class Token(BaseModel):
@@ -42,8 +41,7 @@ class LinkOut(BaseModel):
     click_count: int
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ---------- Analytics ----------

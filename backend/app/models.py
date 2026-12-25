@@ -6,12 +6,17 @@ User 1--* Link 1--* Click.
 - Click is one row per redirect, written asynchronously so it never blocks the
   redirect itself. Analytics are aggregated from these rows.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import relationship
 
 from .database import Base
+
+
+def _utcnow() -> datetime:
+    """Naive UTC timestamp (datetime.utcnow() is deprecated since Python 3.12)."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 class User(Base):
@@ -20,7 +25,7 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
     email = Column(String, unique=True, index=True, nullable=False)
     hashed_password = Column(String, nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=_utcnow)
 
     links = relationship("Link", back_populates="owner", cascade="all, delete-orphan")
 
@@ -32,7 +37,7 @@ class Link(Base):
     code = Column(String, unique=True, index=True, nullable=False)
     target_url = Column(String, nullable=False)
     is_custom = Column(Boolean, default=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=_utcnow)
 
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     owner = relationship("User", back_populates="links")
@@ -44,7 +49,7 @@ class Click(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     link_id = Column(Integer, ForeignKey("links.id"), nullable=False, index=True)
-    timestamp = Column(DateTime, default=datetime.utcnow, index=True)
+    timestamp = Column(DateTime, default=_utcnow, index=True)
     referrer = Column(String, default="")
     browser = Column(String, default="")
 

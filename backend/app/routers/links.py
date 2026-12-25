@@ -6,7 +6,7 @@ it into a code -> cache it. It is guarded by the sliding-window rate limiter.
 browser).
 """
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -16,6 +16,11 @@ from .. import base62, cache, models, schemas
 from ..config import settings
 from ..database import get_db
 from ..deps import get_current_user
+
+
+def _utcnow() -> datetime:
+    """Naive UTC timestamp (datetime.utcnow() is deprecated since Python 3.12)."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 router = APIRouter(prefix="/api", tags=["links"])
 
@@ -106,7 +111,7 @@ def link_stats(code: str, db: Session = Depends(get_db), user: models.User = Dep
     by_ref = Counter()
     by_browser = Counter()
     for c in clicks:
-        day = (c.timestamp or datetime.utcnow()).strftime("%Y-%m-%d")
+        day = (c.timestamp or _utcnow()).strftime("%Y-%m-%d")
         by_day[day] += 1
         by_ref[c.referrer or "direct"] += 1
         by_browser[c.browser or "unknown"] += 1
